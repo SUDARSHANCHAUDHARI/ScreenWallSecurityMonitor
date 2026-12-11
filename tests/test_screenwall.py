@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 
 from apps.api.app.cli import analyze
-from apps.api.app.services.report_generator import build_triage_report, enrich_findings
+from apps.api.app.services.report_generator import build_report, build_triage_report, enrich_findings
 from apps.api.app.services.signage_url_scanner import load_fixture
 
 
@@ -57,6 +57,20 @@ class ScreenWallTests(unittest.TestCase):
 
         self.assertEqual("critical", enriched[0]["severity"])
         self.assertIn("ScreenWall Security Triage", triage)
+
+    def test_reports_escape_untrusted_scan_data(self) -> None:
+        scan = {
+            "url": "https://x.test/screen\n# Injected <img src=x> [a](b) `c` | d & e",
+            "public": True,
+            "user_agent": "Bad` agent\n## Owned",
+        }
+        findings, _ = analyze(scan)
+        for report in (build_report(scan, findings), build_triage_report(scan, findings)):
+            self.assertNotIn("\n# Injected", report)
+            self.assertNotRegex(report, r"(?<!\\)<img")
+            self.assertIn("\\<img src=x\\>", report)
+            self.assertIn("\\[a\\](b) \\`c\\` \\| d \\& e", report)
+        self.assertNotIn("\n## Owned", build_report(scan, findings))
 
 
 if __name__ == "__main__":

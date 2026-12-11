@@ -22,6 +22,14 @@ RECOMMENDED_ACTIONS = {
 }
 
 
+def md_escape(value: object) -> str:
+    """Escape untrusted scan data for Markdown output."""
+    text = str(value)
+    for char in "\\`|[]<>&":
+        text = text.replace(char, "\\" + char)
+    return text.replace("\r", " ").replace("\n", " ")
+
+
 def risk_level(score: int) -> str:
     if score >= 80:
         return "high"
@@ -65,7 +73,7 @@ def build_report(scan: dict, findings: list[dict]) -> str:
     lines = [
         "# ScreenWall Security Monitor Report",
         "",
-        f"- URL: {scan.get('url')}",
+        f"- URL: {md_escape(scan.get('url'))}",
         f"- Findings: {summary['findings']}",
         f"- Risk score: {summary['risk_score']}/100",
         f"- Risk level: {summary['risk_level']}",
@@ -93,7 +101,7 @@ def build_report(scan: dict, findings: list[dict]) -> str:
                 "",
                 f"- Severity: `{finding['severity']}`",
                 f"- Type: `{finding['kind']}`",
-                f"- Evidence: `{json.dumps(finding.get('evidence', {}), sort_keys=True)}`",
+                f"- Evidence: {md_escape(json.dumps(finding.get('evidence', {}), sort_keys=True))}",
                 f"- Recommended action: {finding['recommended_action']}",
                 "",
             ]
@@ -107,7 +115,7 @@ def build_triage_report(scan: dict, findings: list[dict]) -> str:
     lines = [
         "# ScreenWall Security Triage",
         "",
-        f"- URL: {scan.get('url')}",
+        f"- URL: {md_escape(scan.get('url'))}",
         f"- Risk level: {summary['risk_level']}",
         f"- Risk score: {summary['risk_score']}/100",
         "",
