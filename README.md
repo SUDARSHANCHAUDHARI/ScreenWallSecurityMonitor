@@ -71,11 +71,12 @@ python3 main.py --help
 Audit the included fixture fleet:
 
 ```bash
-python3 main.py --fixture data/samples/fleet-fixture.json --out-dir data/reports
+python3 main.py --fixture data/samples/signage-scan.json --out-dir data/reports
 ```
 
 Generated outputs in `data/reports/`:
 
+- `scan.json` — the scan that was analyzed
 - `findings.json` — per-URL / per-device findings
 - `summary.json` — risk score and severity breakdown
 - `report.md` — Markdown fleet audit report
